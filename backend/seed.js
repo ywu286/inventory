@@ -1,5 +1,4 @@
 const mongoose = require('mongoose');
-const bcrypt = require('bcryptjs');
 const dotenv = require('dotenv');
 const User = require('./models/User');
 const Item = require('./models/Item');
@@ -20,13 +19,13 @@ async function seedDatabase() {
     await Item.deleteMany({});
     console.log('✓ 已清空现有数据');
 
-    // 添加用户（密码加密）
-    const hashedUsers = await Promise.all([
-      { username: 'admin', password: await bcrypt.hash('admin', 10), role: 'admin' },
-      { username: 'user', password: await bcrypt.hash('1234', 10), role: 'user' },
-      { username: 'user1', password: await bcrypt.hash('1234', 10), role: 'user' },
-    ]);
-    await User.insertMany(hashedUsers);
+    // 添加用户（明文存储）
+    const users = [
+      { username: 'admin', password: 'admin', role: 'admin' },
+      { username: 'user', password: '1234', role: 'user' },
+      { username: 'user1', password: '1234', role: 'user' },
+    ];
+    await User.insertMany(users);
     console.log('✓ 已添加用户数据');
 
     // 添加商品

@@ -21,12 +21,8 @@ app.post('/login', async (req, res) => {
 
     if (!user) return res.status(400).send('User not found');
 
-    // 比对密码（适配明文密码和加密密码）
-    const isPasswordValid = user.password.startsWith('$2') 
-      ? await bcrypt.compare(password, user.password)
-      : password === user.password;
-
-    if (!isPasswordValid) {
+    // 直接比对明文密码
+    if (password !== user.password) {
       return res.status(400).send('Incorrect password');
     }
 
@@ -114,11 +110,10 @@ app.get('/users', auth, async (req, res) => {
 app.post('/users', auth, async (req, res) => {
   if (req.user.role !== 'admin') return res.sendStatus(403);
 
-  const hashed = await bcrypt.hash(req.body.password, 10);
-
+  // 直接存储明文密码
   await User.create({
     username: req.body.username,
-    password: hashed,
+    password: req.body.password,
     role: req.body.role,
   });
 
